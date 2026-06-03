@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NextIdea</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      background: #fafafa;
+      color: #111;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    /* ── layout ── */
+    .container { max-width: 820px; margin: 0 auto; padding: 0 28px; }
+
+    /* ── nav ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: rgba(250,250,250,0.96);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid #e8e8e8;
+    }
+    .nav-inner {
+      max-width: 820px; margin: 0 auto; padding: 0 28px;
+      height: 58px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .nav-brand { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+    .nav-avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: #111; color: #fff; font-size: 13px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Noto Sans SC', sans-serif; flex-shrink: 0;
+      letter-spacing: 0;
+    }
+    .nav-meta { font-size: 0.78rem; color: #888; line-height: 1.35; }
+    .nav-meta strong { display: block; color: #111; font-size: 0.8rem; font-weight: 600; }
+    .nav-right { display: flex; align-items: center; gap: 4px; }
+    .nav-links { display: flex; align-items: center; gap: 0; list-style: none; }
+    .nav-links a {
+      padding: 5px 12px; font-size: 0.83rem; color: #666; border-radius: 6px;
+      transition: background 0.15s, color 0.15s; white-space: nowrap;
+    }
+    .nav-links a:hover { background: #f5f5f5; color: #111; }
+    .nav-links a.active {
+      background: transparent; color: #111; font-weight: 600;
+      position: relative;
+    }
+    .nav-links a.active::after {
+      content: ''; position: absolute; bottom: -1px; left: 12px; right: 12px;
+      height: 2px; background: #111; border-radius: 1px;
+    }
+
+    /* lang toggle */
+    .lang-btn {
+      display: flex; align-items: center; gap: 0;
+      background: #f0f0f0; border-radius: 7px; overflow: hidden;
+      border: 1px solid #e0e0e0; flex-shrink: 0; margin-left: 8px;
+    }
+    .lang-btn button {
+      padding: 4px 10px; font-size: 0.75rem; font-weight: 600;
+      border: none; background: none; cursor: pointer; color: #888;
+      transition: all 0.15s; letter-spacing: 0.02em;
+      font-family: 'Inter', sans-serif;
+    }
+    .lang-btn button.active { background: #111; color: #fff; border-radius: 5px; }
+
+    /* ── page wrapper ── */
+    .page { padding-top: 58px; }
+    section.view { display: none; }
+    section.view.active {
+      display: block;
+      animation: fadeUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── hero ── */
+    .hero {
+      padding: 88px 0 76px;
+      border-bottom: 1px solid #e8e8e8;
+      position: relative;
+    }
+    .hero::after {
+      content: 'NextIdea';
+      position: absolute; right: -10px; top: 60px;
+      font-family: 'Inter', sans-serif; font-size: clamp(5rem, 14vw, 11rem);
+      font-weight: 800; letter-spacing: -0.05em;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(0,0,0,0.04);
+      pointer-events: none; user-select: none; line-height: 1;
+      z-index: 0;
+    }
+    .hero > * { position: relative; z-index: 1; }
+    .hero-eyebrow {
+      font-size: 0.8rem; color: #999; margin-bottom: 28px;
+      letter-spacing: 0.03em; display: flex; align-items: center; gap: 8px;
+    }
+    .hero-eyebrow::before {
+      content: ''; display: inline-block; width: 20px; height: 1px; background: #ccc;
+    }
+    .hero h1 {
+      font-family: 'Inter', sans-serif;
+      font-size: clamp(2.4rem, 6vw, 3.8rem);
+      font-weight: 700; line-height: 1.1; letter-spacing: -0.04em;
+      margin-bottom: 22px;
+      background: linear-gradient(135deg, #0a0a0a 0%, #3a3a3a 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-sub {
+      font-size: 1.02rem; color: #777; max-width: 520px;
+      margin-bottom: 40px; line-height: 1.85;
+    }
+    .hero-actions {
+      display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 60px;
+    }
+    .btn {
+      display: inline-flex; align-items: center;
+      padding: 10px 24px; border-radius: 8px; font-size: 0.88rem; font-weight: 500;
+      cursor: pointer; border: 1px solid transparent;
+      transition: all 0.18s; letter-spacing: 0.01em;
+    }
+    .btn-dark { background: #111; color: #fff; border-color: #111; }
+    .btn-dark:hover { background: #2a2a2a; border-color: #2a2a2a; transform: translateY(-1px); }
+    .btn-outline { background: #fff; color: #444; border-color: #d5d5d5; }
+    .btn-outline:hover { background: #f5f5f5; border-color: #bbb; transform: translateY(-1px); }
+
+    /* members */
+    .members-label {
+      font-size: 0.72rem; color: #bbb; text-transform: uppercase;
+      letter-spacing: 0.1em; margin-bottom: 12px;
+    }
+    .members-list { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .member-chip {
+      display: flex; align-items: center; gap: 8px;
+      padding: 5px 12px 5px 5px; background: #fff;
+      border-radius: 99px; border: 1px solid #e8e8e8;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .member-chip:hover { border-color: #bbb; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .member-avatar {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: #1a1a1a; color: #fff; font-size: 11px; font-weight: 600;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Noto Sans SC', sans-serif; flex-shrink: 0;
+    }
+    .member-name { font-size: 0.8rem; color: #444; }
+
+    /* ── summary grid ── */
+    .summary-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+      border-top: 1px solid #e8e8e8; border-left: 1px solid #e8e8e8;
+      background: #fff;
+    }
+    .summary-card {
+      padding: 40px 36px; border-right: 1px solid #e8e8e8; border-bottom: 1px solid #e8e8e8;
+      transition: background 0.18s, box-shadow 0.18s;
+      position: relative;
+    }
+    .summary-card:hover { background: #f9f9f9; box-shadow: inset 0 3px 0 #111; }
+    .summary-card h3 {
+      font-size: 0.68rem; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.12em; color: #bbb; margin-bottom: 16px;
+    }
+    .summary-card p { font-size: 0.95rem; color: #444; line-height: 1.75; }
+
+    /* ── page header ── */
+    .page-header { padding: 76px 0 52px; border-bottom: 1px solid #e8e8e8; }
+    .page-header .breadcrumb {
+      font-size: 0.75rem; color: #bbb; margin-bottom: 18px;
+      letter-spacing: 0.04em; text-transform: uppercase;
+    }
+    .page-header h1 {
+      font-family: 'Inter', sans-serif;
+      font-size: clamp(1.7rem, 4vw, 2.6rem); font-weight: 700;
+      letter-spacing: -0.03em; color: #0a0a0a; margin-bottom: 12px;
+      display: block;
+    }
+    .page-header h1::before { display: none; }
+    .page-header .sub { font-size: 0.88rem; color: #999; }
+
+    /* ── content section ── */
+    .content-section { padding: 52px 0; border-bottom: 1px solid #e8e8e8; }
+    .content-section:last-child { border-bottom: none; }
+    .content-section h2 {
+      font-family: 'Inter', 'Noto Sans SC', sans-serif;
+      font-size: 1.2rem; font-weight: 600; color: #0a0a0a;
+      margin-bottom: 22px; letter-spacing: -0.015em;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .content-section h2::before {
+      content: ''; display: inline-block;
+      width: 16px; height: 2px; background: #111; flex-shrink: 0;
+    }
+    .content-section p { font-size: 0.93rem; color: #555; line-height: 1.85; margin-bottom: 12px; }
+    .content-section p:last-child { margin-bottom: 0; }
+
+    /* bullet */
+    .bullet-list { list-style: none; padding: 0; }
+    .bullet-list li {
+      font-size: 0.93rem; color: #555; padding: 10px 0;
+      border-bottom: 1px solid #f2f2f2; line-height: 1.7;
+      display: flex; align-items: flex-start; gap: 10px;
+    }
+    .bullet-list li:last-child { border-bottom: none; }
+    .bullet-list li::before { content: '—'; color: #d0d0d0; flex-shrink: 0; margin-top: 1px; }
+
+    /* user grid */
+    .user-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 0;
+      border-top: 1px solid #e8e8e8; border-left: 1px solid #e8e8e8; background: #fff;
+    }
+    .user-card {
+      padding: 28px 26px; border-right: 1px solid #e8e8e8; border-bottom: 1px solid #e8e8e8;
+      transition: background 0.15s;
+    }
+    .user-card:hover { background: #fafafa; }
+    .user-card h4 { font-size: 0.85rem; font-weight: 600; color: #111; margin-bottom: 7px; }
+    .user-card p { font-size: 0.8rem; color: #888; line-height: 1.55; margin: 0; }
+
+    /* steps */
+    .steps {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 0;
+      border-top: 1px solid #e8e8e8; border-left: 1px solid #e8e8e8; background: #fff;
+    }
+    .step {
+      padding: 28px 24px; border-right: 1px solid #e8e8e8; border-bottom: 1px solid #e8e8e8;
+      transition: background 0.15s;
+    }
+    .step:hover { background: #fafafa; }
+    .step-num {
+      font-family: 'Inter', sans-serif; font-size: 1.6rem; font-weight: 700;
+      color: #ebebeb; margin-bottom: 12px; line-height: 1;
+    }
+    .step h4 { font-size: 0.85rem; font-weight: 600; color: #111; margin-bottom: 6px; }
+    .step p { font-size: 0.78rem; color: #888; line-height: 1.55; margin: 0; }
+
+    /* modules */
+    .module-list {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+      border-top: 1px solid #e8e8e8; border-left: 1px solid #e8e8e8; background: #fff;
+    }
+    .module-item {
+      padding: 26px 28px; border-right: 1px solid #e8e8e8; border-bottom: 1px solid #e8e8e8;
+      transition: background 0.15s;
+    }
+    .module-item:hover { background: #fafafa; }
+    .module-item h4 { font-size: 0.85rem; font-weight: 600; color: #111; margin-bottom: 7px; }
+    .module-item p { font-size: 0.8rem; color: #888; line-height: 1.55; margin: 0; }
+
+    /* value list */
+    .value-list { list-style: none; padding: 0; }
+    .value-list li {
+      padding: 15px 0; border-bottom: 1px solid #f2f2f2;
+      font-size: 0.93rem; color: #444; line-height: 1.75;
+      display: flex; align-items: flex-start; gap: 12px;
+    }
+    .value-list li:last-child { border-bottom: none; }
+    .value-list li::before { content: '·'; color: #ccc; font-size: 1.2rem; flex-shrink: 0; line-height: 1.5; }
+
+    /* acquisition */
+    .acq-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+      border-top: 1px solid #e8e8e8; border-left: 1px solid #e8e8e8; background: #fff;
+    }
+    .acq-item {
+      padding: 30px 28px; border-right: 1px solid #e8e8e8; border-bottom: 1px solid #e8e8e8;
+      transition: background 0.15s;
+    }
+    .acq-item:hover { background: #fafafa; }
+    .acq-item h4 { font-size: 0.85rem; font-weight: 600; color: #111; margin-bottom: 9px; }
+    .acq-item p { font-size: 0.8rem; color: #888; line-height: 1.65; margin: 0; }
+
+    /* revenue */
+    .revenue-intro { font-size: 0.88rem; color: #888; margin-bottom: 24px; line-height: 1.7; }
+    .revenue-list {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 0;
+      border-top: 1px solid #e8e8e8; border-left: 1px solid #e8e8e8; background: #fff;
+    }
+    .revenue-item {
+      padding: 26px 20px; border-right: 1px solid #e8e8e8; border-bottom: 1px solid #e8e8e8;
+      transition: background 0.15s;
+    }
+    .revenue-item:hover { background: #fafafa; }
+    .revenue-item .r-num {
+      font-family: 'Inter', sans-serif; font-size: 1.4rem; font-weight: 700;
+      color: #e8e8e8; margin-bottom: 10px; line-height: 1;
+    }
+    .revenue-item h4 { font-size: 0.82rem; font-weight: 600; color: #111; margin-bottom: 5px; }
+    .revenue-item p { font-size: 0.73rem; color: #999; margin: 0; line-height: 1.45; }
+
+    /* ── weekly ── */
+    .week-item {
+      padding: 44px 0; border-bottom: 1px solid #e8e8e8;
+      display: grid; grid-template-columns: 72px 1fr; gap: 36px;
+    }
+    .week-item:last-child { border-bottom: none; }
+    .week-num {
+      font-family: 'Inter', sans-serif; font-size: 0.68rem; font-weight: 700;
+      color: #999; text-transform: uppercase; letter-spacing: 0.1em;
+      padding: 4px 0; border-top: 2px solid #e8e8e8;
+      margin-top: 1px;
+    }
+    .week-content h2 {
+      font-family: 'Inter', 'Noto Sans SC', sans-serif;
+      font-size: 1.1rem; font-weight: 600; color: #0a0a0a;
+      margin-bottom: 20px; letter-spacing: -0.01em;
+      display: block;
+    }
+    .week-content h2::before { display: none; }
+    .week-block { margin-bottom: 18px; }
+    .week-block:last-child { margin-bottom: 0; }
+    .week-block-label {
+      font-size: 0.68rem; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.12em; color: #ccc; margin-bottom: 8px;
+    }
+    .week-block p { font-size: 0.88rem; color: #666; line-height: 1.8; }
+
+    /* ── more ── */
+    .tech-list { list-style: none; padding: 0; }
+    .tech-list li {
+      font-size: 0.93rem; color: #555; padding: 11px 0;
+      border-bottom: 1px solid #f2f2f2; line-height: 1.65;
+      display: flex; align-items: flex-start; gap: 10px;
+    }
+    .tech-list li:last-child { border-bottom: none; }
+    .tech-list li::before { content: '—'; color: #d0d0d0; flex-shrink: 0; }
+
+    .release-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 0;
+      border-top: 1px solid #e8e8e8; border-left: 1px solid #e8e8e8; background: #fff;
+    }
+    .release-item {
+      padding: 26px 22px; border-right: 1px solid #e8e8e8; border-bottom: 1px solid #e8e8e8;
+      transition: background 0.15s;
+    }
+    .release-item:hover { background: #fafafa; }
+    .release-item .r-tag {
+      font-size: 0.68rem; font-weight: 600; letter-spacing: 0.08em;
+      color: #bbb; text-transform: uppercase; margin-bottom: 7px;
+    }
+    .release-item .r-date {
+      font-family: 'Inter', sans-serif; font-size: 0.85rem; font-weight: 600;
+      color: #111; margin-bottom: 9px;
+    }
+    .release-item p { font-size: 0.78rem; color: #999; line-height: 1.55; margin: 0; }
+
+    .contact-table { width: 100%; border-collapse: collapse; }
+    .contact-table tr { border-bottom: 1px solid #f2f2f2; }
+    .contact-table tr:last-child { border-bottom: none; }
+    .contact-table td { padding: 15px 0; font-size: 0.9rem; vertical-align: top; }
+    .contact-table td:first-child { color: #bbb; font-size: 0.78rem; width: 120px; padding-right: 20px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .contact-table td:last-child { color: #444; }
+
+    /* ── hover accent for grid items ── */
+    .user-card, .step, .module-item, .acq-item, .revenue-item, .release-item {
+      position: relative; overflow: hidden;
+    }
+    .user-card::after, .step::after, .module-item::after, .acq-item::after,
+    .revenue-item::after, .release-item::after {
+      content: ''; position: absolute; top: 0; left: 0; right: 0;
+      height: 2px; background: #111;
+      transform: scaleX(0); transform-origin: left;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .user-card:hover::after, .step:hover::after, .module-item:hover::after,
+    .acq-item:hover::after, .revenue-item:hover::after, .release-item:hover::after {
+      transform: scaleX(1);
+    }
+
+    /* ── footer ── */
+    footer { border-top: 1px solid #e8e8e8; padding: 36px 0; }
+    .footer-inner {
+      max-width: 820px; margin: 0 auto; padding: 0 28px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .footer-copy { font-size: 0.78rem; color: #ccc; }
+
+    /* ── responsive ── */
+    @media (max-width: 720px) {
+      .nav-meta { display: none; }
+      .nav-links a { padding: 5px 8px; font-size: 0.78rem; }
+      .hero { padding: 60px 0 52px; }
+      .summary-grid, .user-grid, .module-list, .acq-grid { grid-template-columns: 1fr; }
+      .steps { grid-template-columns: 1fr 1fr; }
+      .revenue-list { grid-template-columns: 1fr 1fr; }
+      .release-grid { grid-template-columns: 1fr 1fr; }
+      .week-item { grid-template-columns: 1fr; gap: 6px; }
+      .footer-inner { flex-direction: column; gap: 8px; text-align: center; }
+      .lang-btn { margin-left: 4px; }
+    }
+    @media (max-width: 500px) {
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ════ NAV ════ -->
+<nav>
+  <div class="nav-inner">
+    <div class="nav-brand">
+      <div class="nav-avatar">北</div>
+      <div class="nav-meta">
+        <strong data-zh="北京大学 · 创业管理" data-en="Peking University · Entrepreneurship">北京大学 · 创业管理</strong>
+        <span data-zh="2026 春季学期 · 第十组 · NextIdea" data-en="Spring 2026 · Group 10 · NextIdea">2026 春季学期 · 第十组 · NextIdea</span>
+      </div>
+    </div>
+    <div class="nav-right">
+      <ul class="nav-links">
+        <li><a href="#" onclick="showPage('home');return false;" class="active" id="nav-home" data-zh="首页" data-en="Home">首页</a></li>
+        <li><a href="#" onclick="showPage('project');return false;" id="nav-project" data-zh="项目介绍" data-en="Project">项目介绍</a></li>
+        <li><a href="#" onclick="showPage('business');return false;" id="nav-business" data-zh="商业模式" data-en="Business">商业模式</a></li>
+        <li><a href="#" onclick="showPage('weekly');return false;" id="nav-weekly" data-zh="项目进展日志" data-en="Weekly Log">项目进展日志</a></li>
+        <li><a href="#" onclick="showPage('more');return false;" id="nav-more" data-zh="其他相关展示" data-en="More">其他相关展示</a></li>
+      </ul>
+      <div class="lang-btn">
+        <button id="btn-zh" class="active" onclick="setLang('zh')">ZH</button>
+        <button id="btn-en" onclick="setLang('en')">EN</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="page">
+
+<!-- ════ HOME ════ -->
+<section class="view active" id="page-home">
+  <div class="container">
+    <div class="hero">
+      <p class="hero-eyebrow" data-zh="创业管理 · 2026 春季学期 · 第十组" data-en="Entrepreneurship Management · Spring 2026 · Group 10">创业管理 · 2026 春季学期 · 第十组</p>
+      <h1>NextIdea</h1>
+      <p class="hero-sub" data-zh="帮助 Gen Z 创作者把创意变成产品<br>从想法、预售验证、生产对接到正式上线的一站式创业平台。" data-en="Helping Gen Z creators turn ideas into products<br>An all-in-one startup platform — from idea and pre-sale validation to production and official launch.">帮助 Gen Z 创作者把创意变成产品<br>从想法、预售验证、生产对接到正式上线的一站式创业平台。</p>
+      <div class="hero-actions">
+        <a href="#" class="btn btn-dark" onclick="showPage('project');return false;" data-zh="了解项目" data-en="Learn More">了解项目</a>
+        <a href="#" class="btn btn-outline" onclick="showPage('weekly');return false;" data-zh="查看周记" data-en="View Logs">查看周记</a>
+      </div>
+      <div>
+        <p class="members-label" data-zh="小组成员" data-en="Team Members">小组成员</p>
+        <div class="members-list">
+          <div class="member-chip"><div class="member-avatar">林</div><span class="member-name">林颖妍</span></div>
+          <div class="member-chip"><div class="member-avatar">曾</div><span class="member-name">曾睿轩</span></div>
+          <div class="member-chip"><div class="member-avatar">刘</div><span class="member-name">刘子轩</span></div>
+          <div class="member-chip"><div class="member-avatar">王</div><span class="member-name">王丹莹</span></div>
+          <div class="member-chip"><div class="member-avatar">林</div><span class="member-name">林塞</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="summary-grid">
+    <div class="summary-card">
+      <h3 data-zh="我们解决谁的问题" data-en="Who We Help">我们解决谁的问题</h3>
+      <p data-zh="有创意但缺资金、工厂资源和创业经验的年轻创作者。" data-en="Young creators with great ideas but lacking funding, factory access, and entrepreneurial experience.">有创意但缺资金、工厂资源和创业经验的年轻创作者。</p>
+    </div>
+    <div class="summary-card">
+      <h3 data-zh="我们提供什么" data-en="What We Offer">我们提供什么</h3>
+      <p data-zh="预售验证 + 工厂匹配 + 创业辅导 + 社群支持的一站式平台。" data-en="An all-in-one platform: pre-sale validation + factory matching + startup mentoring + community support.">预售验证 + 工厂匹配 + 创业辅导 + 社群支持的一站式平台。</p>
+    </div>
+    <div class="summary-card">
+      <h3 data-zh="我们怎么赚钱" data-en="How We Make Money">我们怎么赚钱</h3>
+      <p data-zh="成功预售订单抽佣、会员订阅、供应商入驻费、广告及增值服务。" data-en="Commission on successful pre-sales, membership subscriptions, supplier onboarding fees, ads & premium services.">成功预售订单抽佣、会员订阅、供应商入驻费、广告及增值服务。</p>
+    </div>
+    <div class="summary-card">
+      <h3 data-zh="我们为什么有机会" data-en="Why Now">我们为什么有机会</h3>
+      <p data-zh="Gen Z 创作者经济兴起，但市场缺少从 idea 到 launch 的完整支持平台。" data-en="The Gen Z creator economy is booming, yet no platform fully supports the journey from idea to launch.">Gen Z 创作者经济兴起，但市场缺少从 idea 到 launch 的完整支持平台。</p>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-inner">
+      <span class="footer-copy" data-zh="© 2026 NextIdea · 北京大学创业管理课程第十组" data-en="© 2026 NextIdea · Peking University Entrepreneurship Course, Group 10">© 2026 NextIdea · 北京大学创业管理课程第十组</span>
+    </div>
+  </footer>
+</section>
+
+<!-- ════ PROJECT ════ -->
+<section class="view" id="page-project">
+  <div class="container">
+    <div class="page-header">
+      <p class="breadcrumb" data-zh="项目介绍" data-en="Project">项目介绍</p>
+      <h1 data-zh="项目介绍" data-en="Project Overview">项目介绍</h1>
+      <p class="sub" data-zh="痛点 / 需求 · 目标用户 · 解决方案" data-en="Pain Points · Target Users · Solution">痛点 / 需求 · 目标用户 · 解决方案</p>
+    </div>
+
+    <div class="content-section">
+      <h2 data-zh="痛点 / 需求" data-en="Pain Points">痛点 / 需求</h2>
+      <p data-zh="年轻创作者拥有改变世界的创意与技术成果，却因为缺乏启动资金、不懂商业化运营，并且完全接触不到制造工厂与投资人，导致好项目在"概念阶段"就成批死掉。" data-en="Young creators have world-changing ideas and skills, but they lack startup capital, commercial know-how, and access to factories and investors — causing great projects to die at the concept stage.">年轻创作者拥有改变世界的创意与技术成果，却因为缺乏启动资金、不懂商业化运营，并且完全接触不到制造工厂与投资人，导致好项目在"概念阶段"就成批死掉。</p>
+      <ul class="bullet-list" style="margin-top:16px;">
+        <li data-zh="有创意，但没有启动资金" data-en="Great ideas, but no seed funding">有创意，但没有启动资金</li>
+        <li data-zh="不懂如何找工厂、谈 MOQ、算成本" data-en="No idea how to find factories, negotiate MOQ, or calculate costs">不懂如何找工厂、谈 MOQ、算成本</li>
+        <li data-zh="缺乏对市场需求的认知便投入生产" data-en="Entering production without validating market demand">缺乏对市场需求的认知便投入生产</li>
+        <li data-zh="缺少创业指导、人脉和可靠资源" data-en="Lacking mentorship, networks, and reliable resources">缺少创业指导、人脉和可靠资源</li>
+      </ul>
+    </div>
+
+    <div class="content-section">
+      <h2 data-zh="目标用户" data-en="Target Users">目标用户</h2>
+      <div class="user-grid">
+        <div class="user-card">
+          <h4 data-zh="Gen Z 学生" data-en="Gen Z Students">Gen Z 学生</h4>
+          <p data-zh="想出售小饰品、自创周边的在校创作者" data-en="In-school creators who want to sell accessories or self-designed merchandise">想出售小饰品、自创周边的在校创作者</p>
+        </div>
+        <div class="user-card">
+          <h4 data-zh="年轻创业者" data-en="Young Entrepreneurs">年轻创业者</h4>
+          <p data-zh="想经营独立小品牌的年轻人" data-en="Young people looking to build their own independent brands">想经营独立小品牌的年轻人</p>
+        </div>
+        <div class="user-card">
+          <h4 data-zh="新机会探索者" data-en="Opportunity Explorers">新机会探索者</h4>
+          <p data-zh="寻求新商业机会的青年人才" data-en="Young talent actively seeking new business opportunities">寻求新商业机会的青年人才</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-section">
+      <h2 data-zh="解决方案" data-en="Our Solution">解决方案</h2>
+      <p data-zh="不仅是一个市场，更是一个完整的生态系统。先验证市场，再进入生产，降低创业试错成本。" data-en="More than a marketplace — a complete ecosystem. Validate the market first, then go into production. Dramatically reduce the cost of entrepreneurial experimentation.">不仅是一个市场，更是一个完整的生态系统。先验证市场，再进入生产，降低创业试错成本。</p>
+      <div class="steps" style="margin-top:24px;">
+        <div class="step">
+          <div class="step-num">01</div>
+          <h4 data-zh="上传创意" data-en="Upload Idea">上传创意</h4>
+          <p data-zh="上传创意与产品概念，快速生成项目页面" data-en="Upload your concept and quickly generate a project page">上传创意与产品概念，快速生成项目页面</p>
+        </div>
+        <div class="step">
+          <div class="step-num">02</div>
+          <h4 data-zh="预售验证" data-en="Pre-sale Validation">预售验证</h4>
+          <p data-zh="建立预售页面，测试市场真实需求" data-en="Create a pre-sale page to test real market demand">建立预售页面，测试市场真实需求</p>
+        </div>
+        <div class="step">
+          <div class="step-num">03</div>
+          <h4 data-zh="早期订单" data-en="Early Orders">早期订单</h4>
+          <p data-zh="以早期订单作为首批生产资金" data-en="Use early orders as the first production capital">以早期订单作为首批生产资金</p>
+        </div>
+        <div class="step">
+          <div class="step-num">04</div>
+          <h4 data-zh="工厂对接" data-en="Factory Match">工厂对接</h4>
+          <p data-zh="对接工厂资源并完成产品正式上线" data-en="Connect with factory resources and officially launch your product">对接工厂资源并完成产品正式上线</p>
+        </div>
+      </div>
+      <div class="module-list" style="margin-top:0;">
+        <div class="module-item">
+          <h4 data-zh="创作者发布模块" data-en="Creator Launch Module">创作者发布模块</h4>
+          <p data-zh="上传创意、概念图、产品故事，快速生成预售页面" data-en="Upload concepts, images, and product stories to quickly generate a pre-sale page">上传创意、概念图、产品故事，快速生成预售页面</p>
+        </div>
+        <div class="module-item">
+          <h4 data-zh="预售融资模块" data-en="Pre-sale Funding Module">预售融资模块</h4>
+          <p data-zh="通过早期用户下单验证需求，并积累首批生产资金" data-en="Validate demand through early orders and accumulate initial production capital">通过早期用户下单验证需求，并积累首批生产资金</p>
+        </div>
+        <div class="module-item">
+          <h4 data-zh="生产支持模块" data-en="Production Support Module">生产支持模块</h4>
+          <p data-zh="帮助匹配工厂、供应商、包装与打样资源" data-en="Match creators with factories, suppliers, packaging, and sampling resources">帮助匹配工厂、供应商、包装与打样资源</p>
+        </div>
+        <div class="module-item">
+          <h4 data-zh="社区与指导模块" data-en="Community & Mentorship Module">社区与指导模块</h4>
+          <p data-zh="提供进度提醒、学习内容、活动资源和创业社群支持" data-en="Provide progress reminders, learning content, events, and an entrepreneurial community">提供进度提醒、学习内容、活动资源和创业社群支持</p>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <div class="footer-inner" style="padding-left:0;padding-right:0;">
+        <span class="footer-copy" data-zh="© 2026 NextIdea · 北京大学创业管理课程第十组" data-en="© 2026 NextIdea · Peking University Entrepreneurship Course, Group 10">© 2026 NextIdea · 北京大学创业管理课程第十组</span>
+      </div>
+    </footer>
+  </div>
+</section>
+
+<!-- ════ BUSINESS ════ -->
+<section class="view" id="page-business">
+  <div class="container">
+    <div class="page-header">
+      <p class="breadcrumb" data-zh="商业模式" data-en="Business Model">商业模式</p>
+      <h1 data-zh="商业模式" data-en="Business Model">商业模式</h1>
+      <p class="sub" data-zh="价值主张 · 获客方式 · 收入来源" data-en="Value Proposition · Acquisition · Revenue Streams">价值主张 · 获客方式 · 收入来源</p>
+    </div>
+
+    <div class="content-section">
+      <h2 data-zh="价值主张" data-en="Value Proposition">价值主张</h2>
+      <ul class="value-list">
+        <li data-zh="从 idea 到 sale 的低成本路径" data-en="A low-cost path from idea to sale">从 idea 到 sale 的低成本路径</li>
+        <li data-zh="一站式创业平台：预售验证 + 工厂匹配 + 创业辅导 + 社群支持" data-en="All-in-one startup platform: pre-sale validation + factory matching + mentoring + community">一站式创业平台：预售验证 + 工厂匹配 + 创业辅导 + 社群支持</li>
+        <li data-zh="提供逐步式陪跑：从创意验证到生产上线的全流程协助" data-en="Step-by-step accompaniment: full-process support from concept validation to production launch">提供逐步式陪跑：从创意验证到生产上线的全流程协助</li>
+        <li data-zh="极速供应链响应：香港融资 · 深圳打样 · 东莞生产 · 广州批发，以全球最低最快的试错成本赢得时间差" data-en="Rapid supply chain: Hong Kong funding · Shenzhen sampling · Dongguan production · Guangzhou wholesale — the world's lowest and fastest iteration cost">极速供应链响应：香港融资 · 深圳打样 · 东莞生产 · 广州批发，以全球最低最快的试错成本赢得时间差</li>
+      </ul>
+    </div>
+
+    <div class="content-section">
+      <h2 data-zh="获客方式" data-en="Customer Acquisition">获客方式</h2>
+      <div class="acq-grid">
+        <div class="acq-item">
+          <h4 data-zh="高校与社团合作" data-en="University & Club Partnerships">高校与社团合作</h4>
+          <p data-zh="联动各大高校、学生创业社团（如 JA program）、创业孵化器进行定向精准推广" data-en="Partner with universities, student entrepreneurship clubs (e.g. JA program), and incubators for targeted outreach">联动各大高校、学生创业社团（如 JA program）、创业孵化器进行定向精准推广</p>
+        </div>
+        <div class="acq-item">
+          <h4 data-zh="目标人群生态系统" data-en="Target Audience Ecosystem">目标人群生态系统</h4>
+          <p data-zh="围绕 16–28 岁有创业激情或自创产品意愿的年轻人，搭建活跃用户生态" data-en="Build an active ecosystem around 16–28 year-olds with entrepreneurial passion or product creation intent">围绕 16–28 岁有创业激情或自创产品意愿的年轻人，搭建活跃用户生态</p>
+        </div>
+        <div class="acq-item">
+          <h4 data-zh="搜索引擎与内容" data-en="SEO & Content Marketing">搜索引擎与内容</h4>
+          <p data-zh="通过 SEO、案例故事与社群裂变活动获取自然流量" data-en="Drive organic traffic through SEO, success stories, and community growth campaigns">通过 SEO、案例故事与社群裂变活动获取自然流量</p>
+        </div>
+        <div class="acq-item">
+          <h4 data-zh="线下活动与路演" data-en="Events & Demo Days">线下活动与路演</h4>
+          <p data-zh="组织线上「闪电路演」和线下展会，与目标用户面对面接触" data-en="Host online lightning pitches and offline expos to connect face-to-face with target users">组织线上「闪电路演」和线下展会，与目标用户面对面接触</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-section">
+      <h2 data-zh="收入来源" data-en="Revenue Streams">收入来源</h2>
+      <p class="revenue-intro" data-zh="NextIdea 不是单一交易平台，而是「平台 + SaaS + 服务」的混合收入模式。" data-en="NextIdea is not a single transaction platform — it operates on a hybrid 'Platform + SaaS + Services' revenue model.">NextIdea 不是单一交易平台，而是「平台 + SaaS + 服务」的混合收入模式。</p>
+      <div class="revenue-list">
+        <div class="revenue-item">
+          <div class="r-num">01</div>
+          <h4 data-zh="预售抽佣" data-en="Pre-sale Commission">预售抽佣</h4>
+          <p data-zh="成功预售订单抽佣" data-en="Commission on successful pre-sale orders">成功预售订单抽佣</p>
+        </div>
+        <div class="revenue-item">
+          <div class="r-num">02</div>
+          <h4 data-zh="会员订阅" data-en="Membership">会员订阅</h4>
+          <p data-zh="创作者高级会员订阅" data-en="Creator premium membership subscription">创作者高级会员订阅</p>
+        </div>
+        <div class="revenue-item">
+          <div class="r-num">03</div>
+          <h4 data-zh="供应商入驻" data-en="Supplier Listing">供应商入驻</h4>
+          <p data-zh="工厂 / 供应商入驻与推荐费" data-en="Factory / supplier onboarding & referral fees">工厂 / 供应商入驻与推荐费</p>
+        </div>
+        <div class="revenue-item">
+          <div class="r-num">04</div>
+          <h4 data-zh="广告赞助" data-en="Ads & Sponsorship">广告赞助</h4>
+          <p data-zh="广告与赞助资源位收入" data-en="Revenue from ad placements and sponsorships">广告与赞助资源位收入</p>
+        </div>
+        <div class="revenue-item">
+          <div class="r-num">05</div>
+          <h4 data-zh="增值服务" data-en="Premium Services">增值服务</h4>
+          <p data-zh="定价、打样、推广等创业支持服务费" data-en="Fees for pricing, sampling, promotion, and other startup support services">定价、打样、推广等创业支持服务费</p>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <div class="footer-inner" style="padding-left:0;padding-right:0;">
+        <span class="footer-copy" data-zh="© 2026 NextIdea · 北京大学创业管理课程第十组" data-en="© 2026 NextIdea · Peking University Entrepreneurship Course, Group 10">© 2026 NextIdea · 北京大学创业管理课程第十组</span>
+      </div>
+    </footer>
+  </div>
+</section>
+
+<!-- ════ WEEKLY ════ -->
+<section class="view" id="page-weekly">
+  <div class="container">
+    <div class="page-header">
+      <p class="breadcrumb" data-zh="项目进展日志" data-en="Weekly Log">项目进展日志</p>
+      <h1 data-zh="项目进展日志" data-en="Weekly Progress Log">项目进展日志</h1>
+      <p class="sub" data-zh="按周更新 · 记录真实推进过程：本周目标、已完成内容、调研/迭代发现、遇到的问题与下周计划" data-en="Updated weekly · Documenting real progress: weekly goals, completed work, research findings, issues encountered, and plans ahead">按周更新 · 记录真实推进过程：本周目标、已完成内容、调研/迭代发现、遇到的问题与下周计划</p>
+    </div>
+
+    <div class="week-item">
+      <div class="week-num">W1</div>
+      <div class="week-content">
+        <h2 data-zh="概念萌芽" data-en="Concept Inception">概念萌芽</h2>
+        <div class="week-block">
+          <div class="week-block-label" data-zh="核心思考" data-en="Key Thinking">核心思考</div>
+          <p data-zh="脑暴/调研：聚焦港澳台青年跨境创业痛点（政策碎片化、缺资源）。商业模式定性为「一站式资源对接平台」，后期靠增值服务变现。" data-en="Brainstorm/research: Focused on cross-border startup pain points for Hong Kong, Macau & Taiwan youth (fragmented policies, lack of resources). Business model defined as an 'all-in-one resource platform,' monetized later through value-added services.">脑暴/调研：聚焦港澳台青年跨境创业痛点（政策碎片化、缺资源）。商业模式定性为「一站式资源对接平台」，后期靠增值服务变现。</p>
+        </div>
+        <div class="week-block">
+          <div class="week-block-label" data-zh="核心实践" data-en="Key Practice">核心实践</div>
+          <p data-zh="进度：项目启动，环境配置。问题：政策手动收集难。解：规划 AI 自动抓取。" data-en="Progress: Project kickoff, environment setup. Issue: Manual policy collection is tedious. Solution: Plan AI-based auto-scraping.">进度：项目启动，环境配置。问题：政策手动收集难。解：规划 AI 自动抓取。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="week-item">
+      <div class="week-num">W2</div>
+      <div class="week-content">
+        <h2 data-zh="需求深化" data-en="Deepening Requirements">需求深化</h2>
+        <div class="week-block">
+          <div class="week-block-label" data-zh="核心思考" data-en="Key Thinking">核心思考</div>
+          <p data-zh="调研：港澳青年对大湾区供应链与资本需求迫切，台湾青年偏好文创与社群。商业模式：考虑引入导师付费咨询分成。" data-en="Research: HK/Macau youth urgently need GBA supply chain and capital; Taiwan youth prefer cultural creativity and communities. Business model: Exploring paid mentor consultation revenue sharing.">调研：港澳青年对大湾区供应链与资本需求迫切，台湾青年偏好文创与社群。商业模式：考虑引入导师付费咨询分成。</p>
+        </div>
+        <div class="week-block">
+          <div class="week-block-label" data-zh="核心实践" data-en="Key Practice">核心实践</div>
+          <p data-zh="进度：设计功能架构脑图。问题：三地用语有差异（如合約/合同）。解：前端做繁简词汇精准映射。" data-en="Progress: Designed feature architecture mindmap. Issue: Language differences across regions (e.g. 合約 vs 合同). Solution: Precise traditional/simplified vocabulary mapping on the frontend.">进度：设计功能架构脑图。问题：三地用语有差异（如合約/合同）。解：前端做繁简词汇精准映射。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="week-item">
+      <div class="week-num">W3</div>
+      <div class="week-content">
+        <h2 data-zh="模式确立" data-en="Model Established">模式确立</h2>
+        <div class="week-block">
+          <div class="week-block-label" data-zh="核心思考" data-en="Key Thinking">核心思考</div>
+          <p data-zh="脑暴：如何撬动初始资源？决定定向邀请大湾区厂商入驻。商业模式：确立画布，核心收入靠政策 SaaS 订阅与供应链撮合费。" data-en="Brainstorm: How to unlock initial resources? Decided to invite GBA manufacturers specifically. Business model: Canvas finalized — core revenue from policy SaaS subscriptions and supply chain matching fees.">脑暴：如何撬动初始资源？决定定向邀请大湾区厂商入驻。商业模式：确立画布，核心收入靠政策 SaaS 订阅与供应链撮合费。</p>
+        </div>
+        <div class="week-block">
+          <div class="week-block-label" data-zh="核心实践" data-en="Key Practice">核心实践</div>
+          <p data-zh="进度：编写产品需求文档 (PRD)。问题：跨境匹配有诈骗风险。解：引入三地企业注册号与回乡证/护照实名认证。" data-en="Progress: Wrote Product Requirements Document (PRD). Issue: Cross-border matching carries fraud risk. Solution: Require business registration numbers and ID verification across all three regions.">进度：编写产品需求文档 (PRD)。问题：跨境匹配有诈骗风险。解：引入三地企业注册号与回乡证/护照实名认证。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="week-item">
+      <div class="week-num">W4</div>
+      <div class="week-content">
+        <h2 data-zh="视觉定义" data-en="Visual Identity">视觉定义</h2>
+        <div class="week-block">
+          <div class="week-block-label" data-zh="核心思考" data-en="Key Thinking">核心思考</div>
+          <p data-zh="调研：港台用户手机依赖度高，移动端体验至关重要。商业模式：规避三地不同的金融监管法律，暂不接入直接众筹交易。" data-en="Research: HK/Taiwan users are highly mobile-dependent — mobile experience is critical. Business model: Avoid direct crowdfunding transactions to comply with differing financial regulations across regions.">调研：港台用户手机依赖度高，移动端体验至关重要。商业模式：规避三地不同的金融监管法律，暂不接入直接众筹交易。</p>
+        </div>
+        <div class="week-block">
+          <div class="week-block-label" data-zh="核心实践" data-en="Key Practice">核心实践</div>
+          <p data-zh="进度：确定 React + Node.js 技术栈，设计低保真界面。问题：登录习惯不同。解：动态集成 Google/Line/微信登录。" data-en="Progress: Finalized React + Node.js tech stack, designed low-fidelity wireframes. Issue: Different login preferences across regions. Solution: Dynamically integrate Google / Line / WeChat login.">进度：确定 React + Node.js 技术栈，设计低保真界面。问题：登录习惯不同。解：动态集成 Google/Line/微信登录。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="week-item">
+      <div class="week-num">W5</div>
+      <div class="week-content">
+        <h2 data-zh="架构设计" data-en="Architecture Design">架构设计</h2>
+        <div class="week-block">
+          <div class="week-block-label" data-zh="核心思考" data-en="Key Thinking">核心思考</div>
+          <p data-zh="脑暴：「AI 创业导师」功能，输入点子自动评估跨境落地可行性。商业模式：将「AI 落地评估报告」定为高级付费功能。" data-en="Brainstorm: 'AI Startup Mentor' feature — input an idea, auto-assess cross-border feasibility. Business model: Position the 'AI Feasibility Report' as a premium paid feature.">脑暴：「AI 创业导师」功能，输入点子自动评估跨境落地可行性。商业模式：将「AI 落地评估报告」定为高级付费功能。</p>
+        </div>
+        <div class="week-block">
+          <div class="week-block-label" data-zh="核心实践" data-en="Key Practice">核心实践</div>
+          <p data-zh="进度：数据库建模，编写后端 API。问题：面临跨境数据合规审查。解：服务器部署在香港，确保符合国际隐私标准。" data-en="Progress: Database modeling, backend API development. Issue: Cross-border data compliance audits. Solution: Deploy servers in Hong Kong to meet international privacy standards.">进度：数据库建模，编写后端 API。问题：面临跨境数据合规审查。解：服务器部署在香港，确保符合国际隐私标准。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="week-item">
+      <div class="week-num">W6</div>
+      <div class="week-content">
+        <h2 data-zh="算法推演" data-en="Algorithm Design">算法推演</h2>
+        <div class="week-block">
+          <div class="week-block-label" data-zh="核心思考" data-en="Key Thinking">核心思考</div>
+          <p data-zh="调研：市面缺乏打通「研发-生产-融资」的闭环，NextIdea 具差异化优势。商业模式：一阶段以「团队组建成功数」为主要 KPI。" data-en="Research: No existing platform closes the R&D–production–funding loop — NextIdea has a clear differentiator. Business model: Phase 1 KPI is 'number of successful team formations.'">调研：市面缺乏打通「研发-生产-融资」的闭环，NextIdea 具差异化优势。商业模式：一阶段以「团队组建成功数」为主要 KPI。</p>
+        </div>
+        <div class="week-block">
+          <div class="week-block-label" data-zh="核心实践" data-en="Key Practice">核心实践</div>
+          <p data-zh="进度：完成合伙人推荐算法设计，输出 Figma 高保真稿。问题：匹配算法多表联查延迟。解：引入 Redis 缓存。" data-en="Progress: Completed partner recommendation algorithm design, delivered Figma hi-fi prototype. Issue: Multi-table join latency in matching algorithm. Solution: Introduced Redis caching.">进度：完成合伙人推荐算法设计，输出 Figma 高保真稿。问题：匹配算法多表联查延迟。解：引入 Redis 缓存。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="week-item">
+      <div class="week-num">W7</div>
+      <div class="week-content">
+        <h2 data-zh="原型初建" data-en="Initial Prototype">原型初建</h2>
+        <div class="week-block">
+          <div class="week-block-label" data-zh="核心思考" data-en="Key Thinking">核心思考</div>
+          <p data-zh="界面走查：发现政策筛选器（按地区/行业/资金）功能虽全，但操作略显繁琐。" data-en="UI walkthrough: The policy filter (by region / industry / funding) is comprehensive but slightly cumbersome to operate.">界面走查：发现政策筛选器（按地区/行业/资金）功能虽全，但操作略显繁琐。</p>
+        </div>
+        <div class="week-block">
+          <div class="week-block-label" data-zh="核心实践" data-en="Key Practice">核心实践</div>
+          <p data-zh="原型进度：正式开始搭建原型，完成首页、政策导航和匹配页前后端初步联调。问题：繁体字在部分系统下错位。解：统一规范 Noto Sans CJK 字体族。" data-en="Prototype progress: Started building the prototype — completed homepage, policy navigation, and initial frontend/backend integration for the matching page. Issue: Traditional Chinese characters misaligned on some systems. Solution: Standardized Noto Sans CJK font family.">原型进度：正式开始搭建原型，完成首页、政策导航和匹配页前后端初步联调。问题：繁体字在部分系统下错位。解：统一规范 Noto Sans CJK 字体族。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="week-item">
+      <div class="week-num">W8</div>
+      <div class="week-content">
+        <h2 data-zh="首轮修改" data-en="First Round of Revisions">首轮修改</h2>
+        <div class="week-block">
+          <div class="week-block-label" data-zh="核心思考" data-en="Key Thinking">核心思考</div>
+          <p data-zh="用户反馈：5 位港台大学生盲测发现，他们对「发布项目路演」的热情远高于「查政策」。" data-en="User feedback: 5 HK/Taiwan university students in blind testing showed far more enthusiasm for 'posting a project pitch' than 'searching policies.'">用户反馈：5 位港台大学生盲测发现，他们对「发布项目路演」的热情远高于「查政策」。</p>
+        </div>
+        <div class="week-block">
+          <div class="week-block-label" data-zh="核心实践" data-en="Key Practice">核心实践</div>
+          <p data-zh="原型进度：第一轮修改，重构政策页，优化项目路演墙，开发供应链对接 Alpha 版。问题：聊天功能消息丢失、延迟。解：改用 WebSocket 协议重构。" data-en="Prototype progress: First round of revisions — refactored the policy page, improved the pitch wall, developed supply chain Alpha. Issue: Chat messages being lost or delayed. Solution: Rebuilt chat using WebSocket protocol.">原型进度：第一轮修改，重构政策页，优化项目路演墙，开发供应链对接 Alpha 版。问题：聊天功能消息丢失、延迟。解：改用 WebSocket 协议重构。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="week-item">
+      <div class="week-num">W9</div>
+      <div class="week-content">
+        <h2 data-zh="精细优化" data-en="Fine-tuning">精细优化</h2>
+        <div class="week-block">
+          <div class="week-block-label" data-zh="核心思考" data-en="Key Thinking">核心思考</div>
+          <p data-zh="营销筹备：脑暴线上「闪电路演」活动，计划在第 10 周上线时利用社群进行裂变。" data-en="Marketing prep: Brainstormed an online 'Lightning Pitch' event, planning to leverage community virality at the Week 10 launch.">营销筹备：脑暴线上「闪电路演」活动，计划在第 10 周上线时利用社群进行裂变。</p>
+        </div>
+        <div class="week-block">
+          <div class="week-block-label" data-zh="核心实践" data-en="Key Practice">核心实践</div>
+          <p data-zh="原型进度：第二轮修改，全面精简表单，微调全站响应式布局，配置基础 SEO。问题：首页大图导致加载高达 4.2 秒。解：图片转 WebP 并接入 CDN 加速。" data-en="Prototype progress: Second round — streamlined all forms, refined site-wide responsive layout, configured basic SEO. Issue: Homepage hero image caused 4.2s load time. Solution: Converted images to WebP and integrated a CDN.">原型进度：第二轮修改，全面精简表单，微调全站响应式布局，配置基础 SEO。问题：首页大图导致加载高达 4.2 秒。解：图片转 WebP 并接入 CDN 加速。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="week-item">
+      <div class="week-num">W10</div>
+      <div class="week-content">
+        <h2 data-zh="交付上线" data-en="Launch & Delivery">交付上线</h2>
+        <div class="week-block">
+          <div class="week-block-label" data-zh="核心思考" data-en="Key Thinking">核心思考</div>
+          <p data-zh="最终成效：小范围公测满意度达 92%，完美闭环「工具 + 增值服务 + 融资顾问」模式。" data-en="Final outcome: 92% satisfaction in limited beta testing — successfully closed the loop on the 'tools + value-added services + funding advisor' model.">最终成效：小范围公测满意度达 92%，完美闭环「工具 + 增值服务 + 融资顾问」模式。</p>
+        </div>
+        <div class="week-block">
+          <div class="week-block-label" data-zh="核心实践" data-en="Key Practice">核心实践</div>
+          <p data-zh="原型进度：全面完成原型开发与系统集成测试，正式打包部署至生产环境。问题：安全扫描发现项目发布页有 XSS 漏洞。解：引入 DOMPurify 过滤转义。" data-en="Prototype progress: Completed full prototype development and system integration testing, officially packaged and deployed to production. Issue: Security scan found an XSS vulnerability on the project publish page. Solution: Integrated DOMPurify for input sanitization.">原型进度：全面完成原型开发与系统集成测试，正式打包部署至生产环境。问题：安全扫描发现项目发布页有 XSS 漏洞。解：引入 DOMPurify 过滤转义。</p>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <div class="footer-inner" style="padding-left:0;padding-right:0;">
+        <span class="footer-copy" data-zh="© 2026 NextIdea · 北京大学创业管理课程第十组" data-en="© 2026 NextIdea · Peking University Entrepreneurship Course, Group 10">© 2026 NextIdea · 北京大学创业管理课程第十组</span>
+      </div>
+    </footer>
+  </div>
+</section>
+
+<!-- ════ MORE ════ -->
+<section class="view" id="page-more">
+  <div class="container">
+    <div class="page-header">
+      <p class="breadcrumb" data-zh="其他相关展示" data-en="More">其他相关展示</p>
+      <h1 data-zh="其他相关展示" data-en="More">其他相关展示</h1>
+      <p class="sub" data-zh="更多产品说明、团队与联系方式" data-en="Further product details, team info & contact">更多产品说明、团队与联系方式</p>
+    </div>
+
+    <div class="content-section">
+      <h2 data-zh="技术与开发过程" data-en="Technology & Development">技术与开发过程</h2>
+      <ul class="tech-list">
+        <li data-zh="使用 Lovable 低代码平台构建了一个可实际运行的网站原型" data-en="Built a fully functional website prototype using the Lovable low-code platform">使用 Lovable 低代码平台构建了一个可实际运行的网站原型</li>
+        <li data-zh="目前已完成功能完备、可一键发布的高保真工作原型" data-en="Completed a feature-complete, one-click-deployable high-fidelity working prototype">目前已完成功能完备、可一键发布的高保真工作原型</li>
+        <li data-zh="支持分阶段发布不同功能、英 / 繁中流畅切换、后端实时管理数据" data-en="Supports phased feature rollout, smooth English / Traditional Chinese switching, and real-time backend data management">支持分阶段发布不同功能、英 / 繁中流畅切换、后端实时管理数据</li>
+      </ul>
+    </div>
+
+    <div class="content-section">
+      <h2 data-zh="阶段性发布策略" data-en="Phased Release Strategy">阶段性发布策略</h2>
+      <div class="release-grid">
+        <div class="release-item">
+          <div class="r-tag">Beta</div>
+          <div class="r-date" data-zh="六月初" data-en="Early June">六月初</div>
+          <p data-zh="上线首页、资源中心及活动看板" data-en="Launch homepage, resource center, and events board">上线首页、资源中心及活动看板</p>
+        </div>
+        <div class="release-item">
+          <div class="r-tag" data-zh="第 1 阶段" data-en="Phase 1">第 1 阶段</div>
+          <div class="r-date" data-zh="七月" data-en="July">七月</div>
+          <p data-zh="核心留存：上线 AI 伙伴与个人中心账户系统" data-en="Core retention: Launch AI Companion and personal account system">核心留存：上线 AI 伙伴与个人中心账户系统</p>
+        </div>
+        <div class="release-item">
+          <div class="r-tag" data-zh="第 2 阶段" data-en="Phase 2">第 2 阶段</div>
+          <div class="r-date" data-zh="八月（视用户数）" data-en="August (user-dependent)">八月（视用户数）</div>
+          <p data-zh="开放探索中心与社区发帖功能" data-en="Open the Explore Center and community posting features">开放探索中心与社区发帖功能</p>
+        </div>
+        <div class="release-item">
+          <div class="r-tag" data-zh="第 3 阶段" data-en="Phase 3">第 3 阶段</div>
+          <div class="r-date" data-zh="视用户数" data-en="User-dependent">视用户数</div>
+          <p data-zh="激活市集模块" data-en="Activate the marketplace module">激活市集模块</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-section">
+      <h2 data-zh="现状与未来财务预测" data-en="Current Status & Financial Outlook">现状与未来财务预测</h2>
+      <p style="font-size:0.8rem;color:#bbb;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.06em;" data-zh="现状" data-en="Current Status">现状</p>
+      <p data-zh="已成功基于 Lovable 构建出原型，并在购买域名之后具备发布 Beta 版本的能力。" data-en="Successfully built a working prototype on Lovable; ready to launch the Beta version upon purchasing a domain.">已成功基于 Lovable 构建出原型，并在购买域名之后具备发布 Beta 版本的能力。</p>
+      <p style="font-size:0.8rem;color:#bbb;margin-top:24px;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.06em;" data-zh="未来财务预测" data-en="Financial Forecast">未来财务预测</p>
+      <p data-zh="将围绕成功预售抽佣、会员订阅、供应商入驻费、广告位与增值服务等多元收入展开预测，详细模型见课程汇报材料。" data-en="Revenue forecast covers pre-sale commissions, membership subscriptions, supplier onboarding fees, ad placements, and premium services. Detailed model available in the course presentation materials.">将围绕成功预售抽佣、会员订阅、供应商入驻费、广告位与增值服务等多元收入展开预测，详细模型见课程汇报材料。</p>
+    </div>
+
+    <div class="content-section">
+      <h2 data-zh="课程 PPT" data-en="Course Slides">课程 PPT</h2>
+      <p data-zh="完整课程汇报材料与演示文稿，请参阅附件或向团队成员索取。" data-en="Full course presentation slides and supporting materials — please refer to the attachment or contact a team member.">完整课程汇报材料与演示文稿，请参阅附件或向团队成员索取。</p>
+    </div>
+
+    <div class="content-section">
+      <h2 data-zh="联系方式" data-en="Contact">联系方式</h2>
+      <table class="contact-table">
+        <tr>
+          <td data-zh="课程" data-en="Course">课程</td>
+          <td data-zh="北京大学 · 创业管理 · 2026 春季学期" data-en="Peking University · Entrepreneurship Management · Spring 2026">北京大学 · 创业管理 · 2026 春季学期</td>
+        </tr>
+        <tr>
+          <td data-zh="小组" data-en="Group">小组</td>
+          <td data-zh="第十组" data-en="Group 10">第十组</td>
+        </tr>
+        <tr>
+          <td data-zh="项目主讲" data-en="Lead">项目主讲</td>
+          <td>林颖妍</td>
+        </tr>
+        <tr>
+          <td data-zh="团队成员" data-en="Members">团队成员</td>
+          <td>林颖妍 · 曾睿轩 · 刘子轩 · 王丹莹 · 林塞</td>
+        </tr>
+        <tr>
+          <td data-zh="联系邮箱" data-en="Email">联系邮箱</td>
+          <td><a href="mailto:2200015890@stu.pku.edu.cn" style="color:#555;text-decoration:underline;text-underline-offset:3px;">2200015890@stu.pku.edu.cn</a></td>
+        </tr>
+      </table>
+    </div>
+
+    <footer>
+      <div class="footer-inner" style="padding-left:0;padding-right:0;">
+        <span class="footer-copy" data-zh="© 2026 NextIdea · 北京大学创业管理课程第十组" data-en="© 2026 NextIdea · Peking University Entrepreneurship Course, Group 10">© 2026 NextIdea · 北京大学创业管理课程第十组</span>
+      </div>
+    </footer>
+  </div>
+</section>
+
+</div><!-- /page -->
+
+<script>
+  // ── page switching ──
+  function showPage(name) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+    document.getElementById('nav-' + name).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  // ── language switching ──
+  var currentLang = 'zh';
+
+  function setLang(lang) {
+    currentLang = lang;
+    document.getElementById('btn-zh').classList.toggle('active', lang === 'zh');
+    document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+    document.querySelectorAll('[data-zh]').forEach(function(el) {
+      var text = el.getAttribute('data-' + lang);
+      if (!text) return;
+      // Use innerHTML to support <br> in hero-sub
+      if (el.children.length === 0) {
+        el.innerHTML = text;
+      }
+    });
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    document.title = lang === 'zh' ? 'NextIdea — 首页' : 'NextIdea — Home';
+  }
+</script>
+</body>
+</html>
